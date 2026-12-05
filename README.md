@@ -5,6 +5,8 @@
 ![RKNN](https://img.shields.io/badge/RKNN-2.5.0-005CED)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
+*C++ deployment of the vehicle-counting pipeline on RK3588 NPU: RKNN backend, ByteTrack, MJPEG web monitor.*
+
 YOLOv8n 单类检测 + ByteTrack 跟踪 + 穿线计数的 C++ 实现，部署于 RK3588 的 NPU。支持单路命令行批处理、单路网页监控与四路分屏，输入可为本地视频或 RTSP 流。
 
 同一份代码在 PC 上用 ONNX Runtime 调试逻辑，在板端切换为 RKNN 后端，无需改动上层代码。
