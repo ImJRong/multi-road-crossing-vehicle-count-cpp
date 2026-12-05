@@ -100,7 +100,7 @@ cmake --build build -j
 
 可选：`-DUSE_MPP=ON -DMPP_ROOT=<mpp 目录>` 打开 RTSP 流的硬件解码，仅影响流输入，本地文件仍走 OpenCV。
 
-CI 在 `ubuntu-latest` 上安装 OpenCV 与 ONNX Runtime 1.22.0 预编译包，构建 PC 目标的全部可执行文件；RKNN 目标依赖板端 SDK，不在 CI 范围内。
+CI 在 `ubuntu-latest` 上安装 `libopencv-dev` 与 `libonnxruntime-dev`，构建 PC 目标的全部可执行文件；RKNN 目标依赖板端 SDK，不在 CI 范围内。
 
 ## 运行
 
