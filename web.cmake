@@ -30,9 +30,9 @@ if(USE_RKNN)
   list(APPEND WEB_DEFS USE_RKNN)
 else()
   set(WEB_DETECTOR_SRC src/detector.cpp)
-  set(WEB_BACKEND_INC "${ORT_ROOT}/include")
-  set(WEB_BACKEND_LIB "${ORT_ROOT}/lib/libonnxruntime.so")
-  set(WEB_BACKEND_RPATH "${ORT_ROOT}/lib")
+  set(WEB_BACKEND_INC "${ORT_INCLUDE_DIR}")
+  set(WEB_BACKEND_LIB "${ORT_LIBRARY}")
+  set(WEB_BACKEND_RPATH "${ORT_LIB_DIR}")
 endif()
 
 # 视频流硬件解码是可选的: 不开就什么都不加, 编出来的程序和以前一模一样.

@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  ORT_VERSION: "1.22.0"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装依赖
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libopencv-dev
+
+      - name: 下载 ONNX Runtime
+        run: |
+          curl -fsSL -o /tmp/ort.tgz \
+            "https://github.com/microsoft/onnxruntime/releases/download/v${ORT_VERSION}/onnxruntime-linux-x64-${ORT_VERSION}.tgz"
+          tar -xzf /tmp/ort.tgz -C "$HOME"
+
+      - name: 构建
+        run: |
+          cmake -B build -DCMAKE_BUILD_TYPE=Release \
+            -DORT_ROOT="$HOME/onnxruntime-linux-x64-${ORT_VERSION}"
+          cmake --build build -j"$(nproc)"

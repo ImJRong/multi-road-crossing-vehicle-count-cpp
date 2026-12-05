@@ -1,5 +1,7 @@
 # 多路口车流量统计系统（RK3588 板端）
 
+[![CI](https://github.com/ImJRong/multi-road-crossing-vehicle-count-cpp/actions/workflows/ci.yml/badge.svg)](https://github.com/ImJRong/multi-road-crossing-vehicle-count-cpp/actions/workflows/ci.yml)
+
 YOLOv8n 单类检测 + ByteTrack 跟踪 + 穿线计数的 C++ 实现，部署于 RK3588 的 NPU。支持单路命令行批处理、单路网页监控与四路分屏，输入可为本地视频或 RTSP 流。
 
 同一份代码在 PC 上用 ONNX Runtime 调试逻辑，在板端切换为 RKNN 后端，无需改动上层代码。
@@ -25,6 +27,25 @@ Orange Pi 5 Plus（RK3588，6G），INT8 模型，输入 640×640，CPU 调频�
 | 单帧推理 | 36～53 ms（单核 20～24 fps） |
 
 单帧耗时构成、延迟拆解与实时流测试见 [docs/性能数据.md](docs/性能数据.md)。
+
+## 运行效果
+
+网页监控界面，Orange Pi 5 Plus 实机运行：
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/web-dashboard-highway.jpg" width="420"></td>
+    <td><img src="docs/screenshots/web-dashboard-junction.jpg" width="420"></td>
+  </tr>
+  <tr>
+    <td>test2 高速多车道：双线分向计数，18.0 fps，单帧 43.5 ms</td>
+    <td>test3 立交桥：ROI 过滤与双线计数，17.2 fps，单帧 47.2 ms</td>
+  </tr>
+</table>
+
+![test1 城区路口四线计数](docs/screenshots/web-dashboard-urban.jpg)
+
+test1 城区路口：四条计数线（A/B/C/D），下方为过线缩略图记录。
 
 ## 环境
 
@@ -78,6 +99,8 @@ cmake --build build -j
 `configs/` 与 `data/videos/` 默认从源码目录解析；数据放在其他位置时用 `-DTRAFFIC_PROJECT_ROOT=<目录>` 指定。产物位于 `build/`，修改构建参数后重新执行 `cmake -B build ...` 即可，无需删除缓存。
 
 可选：`-DUSE_MPP=ON -DMPP_ROOT=<mpp 目录>` 打开 RTSP 流的硬件解码，仅影响流输入，本地文件仍走 OpenCV。
+
+CI 在 `ubuntu-latest` 上安装 OpenCV 与 ONNX Runtime 1.22.0 预编译包，构建 PC 目标的全部可执行文件；RKNN 目标依赖板端 SDK，不在 CI 范围内。
 
 ## 运行
 

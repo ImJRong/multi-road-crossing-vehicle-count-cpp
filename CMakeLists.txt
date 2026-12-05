@@ -49,8 +49,22 @@ set(MPP_ROOT "$ENV{HOME}/mpp/mpp-1.0.6" CACHE PATH "rockchip mpp 源码/构建�
 
 find_package(OpenCV REQUIRED)
 
-# ONNX Runtime: 官方压缩包解压后的目录, 里面有 include/ 和 lib/
-set(ORT_ROOT "$ENV{HOME}/onnxruntime-linux-x64-1.31.0")
+# ONNX Runtime: 优先使用 -DORT_ROOT 指定的解压目录，未指定时使用系统安装的 libonnxruntime-dev
+if(NOT USE_RKNN)
+  if(NOT DEFINED ORT_ROOT)
+    set(ORT_ROOT "$ENV{HOME}/onnxruntime-linux-x64-1.31.0")
+  endif()
+  find_path(ORT_INCLUDE_DIR onnxruntime_cxx_api.h
+    HINTS "${ORT_ROOT}/include" PATH_SUFFIXES onnxruntime)
+  find_library(ORT_LIBRARY onnxruntime HINTS "${ORT_ROOT}/lib"
+    PATH_SUFFIXES ${CMAKE_LIBRARY_ARCHITECTURE})
+  if(NOT ORT_INCLUDE_DIR OR NOT ORT_LIBRARY)
+    message(FATAL_ERROR
+      "未找到 ONNX Runtime：用 -DORT_ROOT=<解压目录> 指定，或安装 libonnxruntime-dev")
+  endif()
+  get_filename_component(ORT_LIB_DIR "${ORT_LIBRARY}" DIRECTORY)
+  message(STATUS "ONNX Runtime: ${ORT_LIBRARY}")
+endif()
 
 # RKNN 运行库: 板子的 SDK 里带的, 目录下要有 include/rknn_api.h 和 lib/librknnrt.so
 set(RKNN_ROOT "$ENV{HOME}/rknn_runtime" CACHE PATH "librknnrt 所在目录")
@@ -86,7 +100,7 @@ if(USE_RKNN)
   set_target_properties(traffic_count PROPERTIES
     BUILD_RPATH "${RKNN_ROOT}/lib")
 else()
-  message(STATUS "推理后端: ONNX Runtime (${ORT_ROOT})")
+  message(STATUS "推理后端: ONNX Runtime (${ORT_LIBRARY})")
   add_executable(traffic_count
     src/main.cpp        # 入口: 读配置、跑循环、画图
     src/config.cpp      # 解析 configs/*.json
@@ -96,16 +110,16 @@ else()
   )
   target_include_directories(traffic_count PRIVATE
     src
-    "${ORT_ROOT}/include"
+    "${ORT_INCLUDE_DIR}"
     ${OpenCV_INCLUDE_DIRS}
   )
   target_compile_definitions(traffic_count PRIVATE
     TRAFFIC_PROJECT_ROOT="${TRAFFIC_PROJECT_ROOT}")
   target_link_libraries(traffic_count PRIVATE
-    "${ORT_ROOT}/lib/libonnxruntime.so"
+    "${ORT_LIBRARY}"
     ${OpenCV_LIBS})
   set_target_properties(traffic_count PROPERTIES
-    BUILD_RPATH "${ORT_ROOT}/lib")
+    BUILD_RPATH "${ORT_LIB_DIR}")
 endif()
 
 
