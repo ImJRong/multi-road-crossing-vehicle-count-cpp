@@ -1,5 +1,7 @@
 # 检测框整体往左上偏，根子在 DFL 和坐标共用了一套刻度
 
+> 文中 `<REPO>`、`<TOOLS>`、`<CALIB>`、`<PC_IP>`、`<BOARD_IP>` 为环境占位符，按实际的仓库路径、工具目录与地址替换。
+
 > 2026-11-02。框偏移的成因与修复过程，涉及 INT8 量化、DFL 与 RKNN。
 
 `head` 指模型的检测头，也就是输出检测结果的最后一段网络。YOLOv8 的检测头在 ONNX 图里节点名前缀是 `/model.22/`，官方只叫 `Detect` head。
@@ -622,15 +624,15 @@ head4 这条路好在哪：
 
 ```bash
 # 1. 生成 head4 的 ONNX（Windows，带自动校验）
-D:\Python3.12.4\python.exe tools\01_convert\make_head4.py
+python tools\01_convert\make_head4.py
 
 # 2. 验证换算公式（必须差值为 0 才算过）
-D:\Python3.12.4\python.exe tools\verify_head4_decode.py
+python tools\verify_head4_decode.py
 
 # 3. 转 RKNN（WSL，1.6.0 环境）
 conda activate rknn16
-cd ~/traffic_count
-python /mnt/d/multi-road-crossing-vehicle-count/tools/01_convert/convert_head4_probe.py
+cd <REPO>
+python <REPO>/tools/01_convert/convert_head4_probe.py
 
 # 4. 传到板子验证
 cd ~/code

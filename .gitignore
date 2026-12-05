@@ -10,16 +10,20 @@ Makefile
 traffic_count
 traffic_web
 traffic_web_single
+traffic_web_quad
 rknn_probe
+multi_eval
+pipeline_bench
 bench
 
 # 输出
 output/
 *.mp4
 
-# 模型权重: 体积大, 不进仓库. 转换脚本在 tools/ 里, 需要时自己转
-models/*.rknn
-models/*.onnx
+# 模型：仅保留随仓库分发的文件，转换中间产物不入库
+models/*
+!models/best_detrac.onnx
+!models/best_detrac.rknn
 models/*.pt
 
 # 校准集清单: 里面是绝对路径, 各机器不同, 用时由脚本生成

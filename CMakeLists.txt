@@ -1,8 +1,8 @@
 # =============================================================================
 # 交通流计数 C++ 版 (PC 上调试 / RK3588 上跑, 同一份代码)
 #
-# 编译:  cmake . && make
-# 运行:  ./traffic_count test4
+# 编译:  cmake -B build [-DUSE_RKNN=ON ...] && cmake --build build -j
+# 运行:  ./build/traffic_count test4
 #
 # 两套推理后端, 用 USE_RKNN 开关切换:
 #   默认（OFF）: ONNX Runtime, 在 PC 上跑, 用来调试逻辑
@@ -30,7 +30,8 @@ endif()
 
 # ---- 1. 工程根目录 ---------------------------------------------------------
 # 配置文件(configs/)和视频(data/videos/)都按这个根目录找.
-set(TRAFFIC_PROJECT_ROOT "/mnt/d/multi-road-crossing-vehicle-count"
+# 默认取源码目录，换机器或把数据放在别处时用 -DTRAFFIC_PROJECT_ROOT=... 覆盖.
+set(TRAFFIC_PROJECT_ROOT "${CMAKE_SOURCE_DIR}"
     CACHE PATH "工程根目录")
 
 
@@ -54,6 +55,9 @@ set(ORT_ROOT "$ENV{HOME}/onnxruntime-linux-x64-1.31.0")
 # RKNN 运行库: 板子的 SDK 里带的, 目录下要有 include/rknn_api.h 和 lib/librknnrt.so
 set(RKNN_ROOT "$ENV{HOME}/rknn_runtime" CACHE PATH "librknnrt 所在目录")
 
+# rknn_api.h 随仓库提供，置于 SDK 头文件之前，保证版本一致
+set(RKNN_HEADER_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party/rknn/include")
+
 
 # ---- 3. 编译主程序 ---------------------------------------------------------
 # 两个后端用不同的推理源文件, 但 main / config / counter / tracker 是共用的.
@@ -69,6 +73,7 @@ if(USE_RKNN)
   )
   target_include_directories(traffic_count PRIVATE
     src
+    "${RKNN_HEADER_DIR}"
     "${RKNN_ROOT}/include"
     ${OpenCV_INCLUDE_DIRS}
   )
@@ -106,12 +111,12 @@ endif()
 
 # ---- 4. 编译方式 -----------------------------------------------------------
 # PC 上（ONNX Runtime）:
-#   cmake . && make
+#   cmake -B build && cmake --build build -j
 #
 # 板子上（RKNN）:
-#   cmake . -DUSE_RKNN=ON -DRKNN_ROOT=/路径/到/rknn_runtime && make
+#   cmake -B build -DUSE_RKNN=ON -DRKNN_ROOT=/路径/到/rknn_runtime && cmake --build build -j
 #
-# 换过一次开关之后, 要重新 cmake 一次, 直接 make 不会重读本文件.
+# 换过一次开关之后, 要重新执行 cmake 配置, 直接 build 不会重读本文件.
 
 include(web.cmake)
 
@@ -139,6 +144,7 @@ if(USE_RKNN)
   )
   target_include_directories(rknn_probe PRIVATE
     src
+    "${RKNN_HEADER_DIR}"
     "${RKNN_ROOT}/include"
     ${OpenCV_INCLUDE_DIRS}
   )
@@ -163,6 +169,7 @@ if(USE_RKNN)
   )
   target_include_directories(multi_eval PRIVATE
     src
+    "${RKNN_HEADER_DIR}"
     "${RKNN_ROOT}/include"
     ${OpenCV_INCLUDE_DIRS}
   )
@@ -189,6 +196,7 @@ if(USE_RKNN)
   )
   target_include_directories(pipeline_bench PRIVATE
     src
+    "${RKNN_HEADER_DIR}"
     "${RKNN_ROOT}/include"
     ${OpenCV_INCLUDE_DIRS}
   )

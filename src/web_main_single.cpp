@@ -331,7 +331,7 @@ int main(int argc, char** argv) {
                   static_cast<double>(c0), static_cast<double>(i0), s->video_path.c_str());
     };
 
-    std::printf("服务已启动. 浏览器打开 http://localhost:%d\n", port);
+    std::printf("服务已启动. 浏览器打开 http://<板子IP>:%d\n", port);
     std::printf("等待网页下命令(Ctrl+C 退出)\n");
 
     while (true) {

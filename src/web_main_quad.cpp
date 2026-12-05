@@ -449,7 +449,11 @@ void infer_loop(Cam& c, int slot, int core, WebServer& server) {
     if (!det || conf != det_conf || iou != det_iou) {
       try {
         det = std::make_unique<Detector>(kModel, c.cfg.detect.imgsz, conf, iou);
+#ifdef USE_RKNN
         det->set_core(core);
+#else
+        (void)core;   // ONNX Runtime 后端无 NPU 核绑定
+#endif
         det_conf = conf;
         det_iou = iou;
       } catch (const std::exception& e) {
@@ -886,8 +890,8 @@ int main(int argc, char** argv) {
     start_all();
 
     std::printf("\n四路网页版已启动(静默模式, 状态看网页)\n");
-    std::printf("  监控台   http://192.168.1.105:%d\n", port);
-    std::printf("  单路画面 http://192.168.1.105:%d/?cam=0\n", port);
+    std::printf("  监控台   http://<板子IP>:%d\n", port);
+    std::printf("  单路画面 http://<板子IP>:%d/?cam=0\n", port);
     // 先存入局部变量再 printf, 避免实参指向已析构的临时对象.
     // 写成 printf("%s", (std::to_string(x) + " fps").c_str()) 是悬垂指针:
     // 临时 string 在 printf 之前就析构了, c_str() 指向已释放的内存.

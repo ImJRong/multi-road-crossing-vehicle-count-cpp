@@ -22,7 +22,7 @@ set(WEB_DEFS "")
 
 if(USE_RKNN)
   set(WEB_DETECTOR_SRC src/rknn_detector.cpp)
-  set(WEB_BACKEND_INC "${RKNN_ROOT}/include")
+  set(WEB_BACKEND_INC "${RKNN_HEADER_DIR}" "${RKNN_ROOT}/include")
   set(WEB_BACKEND_LIB "${RKNN_ROOT}/lib/librknnrt.so")
   set(WEB_BACKEND_RPATH "${RKNN_ROOT}/lib")
   # 用 APPEND 而不是 set: 上面已经往 WEB_DEFS 里加了 TRAFFIC_USE_MPP,
