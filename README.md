@@ -1,6 +1,9 @@
 # 多路口车流量统计系统（RK3588 板端）
 
 [![CI](https://github.com/ImJRong/multi-road-crossing-vehicle-count-cpp/actions/workflows/ci.yml/badge.svg)](https://github.com/ImJRong/multi-road-crossing-vehicle-count-cpp/actions/workflows/ci.yml)
+![C++17](https://img.shields.io/badge/C%2B%2B-17-blue)
+![RKNN](https://img.shields.io/badge/RKNN-2.5.0-005CED)
+![License](https://img.shields.io/badge/license-MIT-green)
 
 YOLOv8n 单类检测 + ByteTrack 跟踪 + 穿线计数的 C++ 实现，部署于 RK3588 的 NPU。支持单路命令行批处理、单路网页监控与四路分屏，输入可为本地视频或 RTSP 流。
 
